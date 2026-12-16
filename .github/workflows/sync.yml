@@ -17,18 +17,34 @@ jobs:
       - name: Fetch built site from source repo
         run: |
           curl -sSL -o site.tar.gz https://codeload.github.com/user-huaixu/xuezhan-mahjong/tar.gz/refs/heads/gh-pages
-          ls -l site.tar.gz
           mkdir -p /tmp/site
           tar xzf site.tar.gz -C /tmp/site --strip-components=1
-          ls -la /tmp/site
           cp -f /tmp/site/index.html .
           cp -f /tmp/site/manifest.webmanifest .
           cp -f /tmp/site/sw.js .
           mkdir -p icons
           cp -f /tmp/site/icons/* icons/ 2>/dev/null || true
           touch .nojekyll
+          wc -c index.html sw.js manifest.webmanifest
+          grep -o "mj-v[0-9]" sw.js | head -1
+
+      - name: Make PNG icons
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+          rsvg-convert -w 192 -h 192 icons/icon.svg -o icons/icon-192.png
+          rsvg-convert -w 512 -h 512 icons/icon.svg -o icons/icon-512.png
+          rsvg-convert -w 512 -h 512 icons/icon-maskable.svg -o icons/icon-maskable-512.png
+          rsvg-convert -w 180 -h 180 icons/icon.svg -o icons/apple-touch-icon.png
+          ls -l icons
+
+      - name: Inject apple touch icon
+        run: |
+          if ! grep -q "apple-touch-icon" index.html; then
+            sed -i 's#</head>#<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"></head>#' index.html
+          fi
+          grep -c "apple-touch-icon" index.html
           wc -c index.html
-          head -c 40 index.html
 
       - name: Commit
         run: |
