@@ -38,13 +38,19 @@ jobs:
           rsvg-convert -w 180 -h 180 icons/icon.svg -o icons/apple-touch-icon.png
           ls -l icons
 
-      - name: Inject apple touch icon
+      - name: Inject install button + apple icon
         run: |
-          if ! grep -q "apple-touch-icon" index.html; then
-            sed -i 's#</head>#<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"></head>#' index.html
-          fi
-          grep -c "apple-touch-icon" index.html
-          wc -c index.html
+          python3 - <<'PY'
+          html = open('index.html', encoding='utf-8').read()
+          snip = open('install-btn.html', encoding='utf-8').read()
+          if 'pwaInstallBtn' not in html:
+              html = html.replace('</body>', snip + '\n</body>', 1)
+          if 'apple-touch-icon' not in html:
+              html = html.replace('</head>', '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"></head>', 1)
+          open('index.html', 'w', encoding='utf-8').write(html)
+          print('has_button', 'pwaInstallBtn' in html, 'has_apple', 'apple-touch-icon' in html)
+          print('bytes', len(html.encode()))
+          PY
 
       - name: Commit
         run: |

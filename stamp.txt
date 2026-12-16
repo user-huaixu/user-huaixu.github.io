@@ -1,1 +1,1 @@
-2026-12-16 sync trigger 2
+2026-12-16 sync trigger 3 (install button + sw v3)
