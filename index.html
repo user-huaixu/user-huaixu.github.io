@@ -1616,4 +1616,66 @@ if (reg.waiting) window.__mjUpdateReady = true;
 }).catch(function(){  });
 });
 })();
-</script></body></html>
+</script><!-- PWA install helper -->
+<script>
+(function () {
+  var deferred = null;
+  var BTN_ID = 'pwaInstallBtn';
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }
+  function hide() {
+    var b = document.getElementById(BTN_ID);
+    if (b) b.remove();
+  }
+  function tip() {
+    alert('安装方法（装完就是桌面 App，离线可玩）：\n\n· 安卓 Chrome / Edge：右上角菜单 → 安装应用 / 添加到主屏幕\n· iPhone Safari：底部「分享」→ 添加到主屏幕');
+  }
+  function show() {
+    if (isStandalone() || document.getElementById(BTN_ID)) return;
+    var btn = document.createElement('button');
+    btn.id = BTN_ID;
+    btn.type = 'button';
+    btn.textContent = '📲 安装到桌面';
+    btn.style.cssText = 'position:fixed;z-index:2147483000;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:9px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#4dea9a,#17a55a);color:#04231a;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.45);cursor:pointer';
+    btn.addEventListener('click', function () {
+      if (deferred && deferred.prompt) {
+        deferred.prompt();
+        deferred.userChoice.then(function () { deferred = null; hide(); });
+        return;
+      }
+      tip();
+    });
+    document.body.appendChild(btn);
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    show();
+  });
+  window.addEventListener('appinstalled', hide);
+  document.addEventListener('click', function (ev) {
+    if (ev.target && ev.target.id === 'btn-start') hide();
+  }, true);
+
+  function boot() {
+    if (isStandalone()) return;
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(ua);
+    if (isIOS) {
+      show();
+    } else {
+      setTimeout(show, 1200);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
+</body></html>
